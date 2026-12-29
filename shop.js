@@ -49,7 +49,7 @@ const panel=$('panel');
 panel.setAttribute('aria-labelledby','dialogTitle');
 function updateStore(){ $('place').textContent=stores[store][0]+', Delhi'; }
 updateStore();
-$('aisles').innerHTML=catalog.map(p=>`<button class="aisle" data-category="${p.id}"><span class="tile" style="--tint:${p.tint}"><img src="assets/aisle-${p.id}.webp" alt=""></span>${p.category}</button>`).join('');
+$('aisles').innerHTML=catalog.map(p=>`<button class="aisle" data-category="${p.id}"><span class="tile" style="--tint:${p.tint}"><img src="public/assets/aisle-${p.id}.webp" alt=""></span>${p.category}</button>`).join('');
 $('navlinks').innerHTML=catalog.slice(0,5).map(p=>`<button data-category="${p.id}">${p.category}</button>`).join('');
 function quantity(p){
   if (!cart[p.id]) return `<button class="add" data-id="${p.id}" data-delta="1" aria-label="Add ${p.name}">Add +</button>`;
@@ -62,7 +62,7 @@ function render(){
   $('shelfTitle').textContent=query?'Search results':offers?'Grocery offers':category===null?'Everyday essentials':catalog[category].category;
   $('reset').hidden=!query&&!offers&&category===null;
   $('count').textContent=cart.reduce((s,n)=>s+n,0);
-  $('items').innerHTML=products.length?products.map(p=>`<article class="card">${p.price<p.mrp?`<span class="deal">SAVE ₹${p.mrp-p.price}</span>`:''}<img loading="lazy" src="assets/item-${p.id}.webp" alt="${p.name}"><h3>${p.name}</h3><small class="muted">${p.size}</small><div class="line"><span><b>₹${p.price}</b>${p.price<p.mrp?`<del>₹${p.mrp}</del>`:''}</span>${quantity(p)}</div></article>`).join(''):'<p>No groceries match your search. Try milk, rice or snacks.</p>';
+  $('items').innerHTML=products.length?products.map(p=>`<article class="card">${p.price<p.mrp?`<span class="deal">SAVE ₹${p.mrp-p.price}</span>`:''}<img loading="lazy" src="public/assets/item-${p.id}.webp" alt="${p.name}"><h3>${p.name}</h3><small class="muted">${p.size}</small><div class="line"><span><b>₹${p.price}</b>${p.price<p.mrp?`<del>₹${p.mrp}</del>`:''}</span>${quantity(p)}</div></article>`).join(''):'<p>No groceries match your search. Try milk, rice or snacks.</p>';
 }
 function selectShelf(id=null, discounts=false){
   category=id; offers=discounts; $('search').value=''; render();
@@ -76,7 +76,7 @@ function showPanel(mode){
   } else {
     const selected=catalog.filter(p=>cart[p.id]);
     const total=selected.reduce((s,p)=>s+p.price*cart[p.id],0);
-    $('dialogBody').innerHTML=selected.length?selected.map(p=>`<div class="row"><img src="assets/item-${p.id}.webp" alt=""><div><b>${p.name}</b><small>${p.size} · ₹${p.price}</small></div>${quantity(p)}</div>`).join('')+`<div class="row"><b>Estimated total</b><b>₹${total}</b></div><p>Contact the ${stores[store][0]} store to confirm availability, prices and delivery.</p><a class="primary" href="tel:+91${stores[store][2]}">Call your store</a>`:'<div class="empty"><h3>Your basket is empty</h3><p>Add a few essentials to start your shopping list.</p><button class="primary" id="emptyShop">Explore groceries →</button></div>';
+    $('dialogBody').innerHTML=selected.length?selected.map(p=>`<div class="row"><img src="public/assets/item-${p.id}.webp" alt=""><div><b>${p.name}</b><small>${p.size} · ₹${p.price}</small></div>${quantity(p)}</div>`).join('')+`<div class="row"><b>Estimated total</b><b>₹${total}</b></div><p>Contact the ${stores[store][0]} store to confirm availability, prices and delivery.</p><a class="primary" href="tel:+91${stores[store][2]}">Call your store</a>`:'<div class="empty"><h3>Your basket is empty</h3><p>Add a few essentials to start your shopping list.</p><button class="primary" id="emptyShop">Explore groceries →</button></div>';
   }
   if(!panel.open) panel.showModal();
 }

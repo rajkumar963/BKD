@@ -94,9 +94,11 @@ export function limitOrders({ max = 15, windowMs = 10 * 60 * 1000 } = {}) {
   const hits = new Map();
   return (req, res, next) => {
     const now = Date.now();
+    // Vercel sets x-real-ip itself. Elsewhere the header could be forged, so use the socket address.
+    const ip = (process.env.VERCEL && req.headers['x-real-ip']) || req.socket.remoteAddress;
     if (hits.size > 5000) for (const [key, value] of hits) if (value.until < now) hits.delete(key);
-    const entry = hits.get(req.ip);
-    if (!entry || entry.until < now) hits.set(req.ip, { count: 1, until: now + windowMs });
+    const entry = hits.get(ip);
+    if (!entry || entry.until < now) hits.set(ip, { count: 1, until: now + windowMs });
     else if (++entry.count > max) return res.status(429).json({ errors: { form: 'Too many order requests. Please wait a few minutes or call the store.' } });
     next();
   };

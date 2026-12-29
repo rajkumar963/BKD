@@ -3,15 +3,15 @@ import Icon from '../../components/Icon';
 import { Breadcrumbs, Seo } from '../../components/Layout';
 import { useStore } from '../../components/StoreProvider';
 import { money } from '../../lib/format';
-import { apiOrigin, withStorefront } from '../../lib/storefront';
+import { withStorefront } from '../../lib/storefront';
+import { getDb, hasDatabase } from '../../server/db.mjs';
+import { findOrder } from '../../server/orders.mjs';
 
 export const getServerSideProps = withStorefront(async ({ params, res }) => {
   res.setHeader('Cache-Control', 'private, no-store');
   try {
-    const response = await fetch(apiOrigin() + '/api/orders/' + encodeURIComponent(params.token), { signal: AbortSignal.timeout(7000) });
-    if (response.status === 404) return { notFound: true };
-    if (!response.ok) throw new Error('Order unavailable');
-    return { order: await response.json() };
+    const order = hasDatabase ? await findOrder(await getDb(), params.token) : null;
+    return order ? { order } : { notFound: true };
   } catch { res.statusCode = 503; return { unavailable: true }; }
 });
 export default function Order({ order }) {
